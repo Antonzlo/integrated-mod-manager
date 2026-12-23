@@ -17,19 +17,21 @@ window.addEventListener("keydown", (e) => {
 	}
 });
 
-setDataPath()
-
 // Intercept console logs and send them to Rust for file saving, etc.
 interceptConsole({ preserveOriginal: true });
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-	<Provider store={store}>
-		<ThemeProvider defaultTheme="dark">
-			<ErrorBoundary>
-				<Decorations />
-				<ResizeHandles />
-				<App />
-			</ErrorBoundary>
-		</ThemeProvider>
-	</Provider>
-);
+// Wait for the data path. Until it is set, config.json resolves against the working directory,
+// so startup would not find it and would overwrite the real one with defaults.
+setDataPath().finally(() => {
+	ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+		<Provider store={store}>
+			<ThemeProvider defaultTheme="dark">
+				<ErrorBoundary>
+					<Decorations />
+					<ResizeHandles />
+					<App />
+				</ErrorBoundary>
+			</ThemeProvider>
+		</Provider>
+	);
+});
