@@ -2,7 +2,7 @@
 
 Test branch of the fork, based on `main` of `jpbhatt21/integrated-mod-manager` (`6151048`). It collects open pull requests and new fixes so they can be tested together. It is not meant to be merged as a whole: each part should go upstream as its own pull request.
 
-State on 2026-12-23, version 4.2.1. Test builds: `linux-test-28`, `windows-test-11`.
+State on 2026-12-23, version 4.2.2. Test builds: `linux-test-28`, `windows-test-11`.
 
 ## Upstream pull requests in this branch
 
@@ -43,7 +43,7 @@ Partly taken by cherry-pick, author kept. Do not merge it here, it conflicts in 
 
 Already here in another form: `4795b39`, `6032fe3` (#41), `a0ab0ab` (#42), `ba03f8d` (same bug as `992079a`), `55a6003` (same bug as `8056521`), `e560c71` and the rest of `9cf148b` (GPU rendering is already on). Not taken: `308f242`, `4e4d6d7`, `a910ce3` (build only).
 
-These six changes are not in an upstream pull request yet, and not in `linux-test-28` or `windows-test-11`.
+These six changes are not in an upstream pull request yet. They are in 4.2.2, but not in `linux-test-28` or `windows-test-11`.
 
 ## New changes without an upstream pull request
 
@@ -61,7 +61,7 @@ Suggested split. Keep the order inside a group.
 | CI | `37363c3`, `2268038`, `2f411ea`, `f92ec50`, `b008044`, `be018ac` |
 
 - `552f503` hides NSFW previews when blur is off. Never take or keep `2d08f6e` without it.
-- Do not send `506a34f` (version 4.2.1) upstream. It also clears the update signatures in `latest.json`.
+- Do not send the version bumps (`506a34f` and the one to 4.2.2) upstream. They also clear the update signatures in `latest.json`.
 
 ## Open questions
 
