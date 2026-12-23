@@ -17,10 +17,8 @@ fn main() {
             }
         }
     }
-    #[cfg(target_os = "linux")]
-    unsafe {
-        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
-        std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
-    }
+    // Do not set WEBKIT_DISABLE_DMABUF_RENDERER or WEBKIT_DISABLE_COMPOSITING_MODE here: on
+    // NVIDIA with WebKitGTK 2.54 the window only renders correctly with both left alone.
+    // Users who need either workaround can still set it in the environment.
     wuwa_mod_manager_lib::run()
 }
