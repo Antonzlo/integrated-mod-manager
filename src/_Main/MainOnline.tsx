@@ -76,8 +76,8 @@ function MainOnline() {
 		const container = containerRef.current;
 		const { scrollTop, scrollHeight, clientHeight } = container;
 
-		// Check if we're near the bottom (within 100px)
-		if (scrollHeight - scrollTop - clientHeight < 100) {
+		// Load the next page one screen before the bottom, so it is ready when the user gets there
+		if (scrollHeight - scrollTop - clientHeight < clientHeight) {
 			loadingRef.current = true;
 			pageCount[onlinePath] =
 				pageCount[onlinePath] ||
