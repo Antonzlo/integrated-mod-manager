@@ -832,6 +832,23 @@ async fn get_target(_app: tauri::AppHandle) -> Result<String, String> {
 }
 
 use tauri_plugin_window_state::{Builder, StateFlags};
+/// WebKitGTK renders the page in a separate process. When it dies the window stays open but
+/// empty (fully transparent), so log the reason and reload the page.
+#[cfg(target_os = "linux")]
+fn reload_when_web_process_dies(webview: &webkit2gtk::WebView) {
+    use webkit2gtk::WebViewExt;
+    let last_reload = std::cell::Cell::new(None::<Instant>);
+    webview.connect_web_process_terminated(move |webview, reason| {
+        // Do not loop if the page dies again right after a reload.
+        let looping = last_reload.get().is_some_and(|t| t.elapsed().as_secs() < 10);
+        tracing::error!("Web process terminated: {:?}, reloading: {}", reason, !looping);
+        if !looping {
+            last_reload.set(Some(Instant::now()));
+            webview.reload();
+        }
+    });
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -904,6 +921,11 @@ pub fn run() {
                         );
                     }
                 },
+            }
+
+            #[cfg(target_os = "linux")]
+            if let Some(window) = app.get_webview_window("main") {
+                window.with_webview(|webview| reload_when_web_process_dies(&webview.inner()))?;
             }
 
             #[cfg(desktop)]

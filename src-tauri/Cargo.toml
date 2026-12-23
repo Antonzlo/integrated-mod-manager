@@ -57,6 +57,10 @@ tauri-plugin-global-shortcut = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-window-state = "2"
 
+# Same version Tauri already uses; needed to notice when the web process dies
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "=2.0.2", features = ["v2_40"] }
+
 # Testing dependencies for image server
 [dev-dependencies]
 tempfile = "3.24.0"
