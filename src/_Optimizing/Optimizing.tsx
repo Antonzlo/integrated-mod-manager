@@ -86,7 +86,7 @@ function Optimizing({
 		<motion.div
 			key="optimizing"
 			{...animateProps}
-			className="fixed top-0 z-999 right-0 w-full h-full backdrop-blur-md bg-background/50 flex flex-col items-center justify-center"
+			className="blur-fx fixed top-0 z-999 right-0 w-full h-full backdrop-blur-md bg-background/50 flex flex-col items-center justify-center"
 		>
 			<div className="w-180 h-66 flex flex-col items-center mt-8 gap-4 p-4 overflow-hidden">
 				<div className="text-accent min-h-fit my-6 text-3xl">{textData.Others.optDir}</div>

@@ -33,7 +33,7 @@ function Carousel({ data, big }: { data: any[]; big?: boolean }) {
 									onClick={(e) => {
 										if (e.target != e.currentTarget) return;
 									}}
-									className=" aspect-video ml-4 -mb-[55%] flex blur-md flex-col pointer-events-auto items-center justify-between overflow-hidden rounded-lg"
+									className="blur-copy aspect-video ml-4 -mb-[55%] flex blur-md flex-col pointer-events-auto items-center justify-between overflow-hidden rounded-lg"
 									style={{
 										backgroundImage: `url(${item._sBaseUrl + "/" + item._sFile})`,
 										backgroundSize: "cover",

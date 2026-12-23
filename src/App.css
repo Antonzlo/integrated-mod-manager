@@ -693,6 +693,17 @@ a {
 .no-blur .wbx {
 	transform: translate(0);
 }
+/* blur-fx: blurred transitions. */
+.no-blur .blur-fx,
+.no-blur .blur-md {
+	filter: none !important;
+}
+/* blur-copy: blurred image copies behind the real one. Hidden, not removed, because the layout uses their size. */
+.no-blur .blur-copy,
+.no-blur .blur-3xl {
+	visibility: hidden;
+	filter: none !important;
+}
 
 .bgx-flash {
 	animation: bgx-flash 2s infinite alternate linear;

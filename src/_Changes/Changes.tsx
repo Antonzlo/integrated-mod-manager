@@ -48,7 +48,7 @@ function Changes({ afterInit, animateProps }: { afterInit: () => Promise<void>; 
 		<motion.div
 			key="changes"
 			{...animateProps}
-			className="bg-background/50 fixed z-50 flex items-center justify-center w-full h-full duration-200"
+			className="blur-fx bg-background/50 fixed z-50 flex items-center justify-center w-full h-full duration-200"
 			style={{
 				backdropFilter: "blur(var(--blur-xs))",
 				opacity: 1,

@@ -37,7 +37,7 @@ const CardLocal = React.memo(({ item, selected, lastUpdated, hasUpdate, updateAv
 		>
 			<img
 				style={{ filter: item.enabled ? "brightness(1) blur(8px) " : " blur(8px) brightness(0.5) saturate(0.5)" }}
-				className="fadein object-cover w-full h-full pointer-events-none"
+				className="blur-copy fadein object-cover w-full h-full pointer-events-none"
 				src={previewUrl}
 				onError={(e) => handleImageError(e, true)}
 			/>
