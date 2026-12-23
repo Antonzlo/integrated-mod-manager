@@ -21,7 +21,7 @@ function Progress({animateProps}: {animateProps?: any}) {
 		<motion.div
 			key="progress-overlay"
 			{...animateProps}
-			className="blur-fx text-accent pointer-eve nts-none bg-background/50 fixed z-50 flex flex-col items-center justify-center w-full h-full duration-200"
+			className="blur-fx text-accent pointer-eve nts-none bg-background/50 fixed z-50 flex flex-col items-center justify-center w-full h-full"
 			style={{
 				backdropFilter: "blur(var(--blur-xs))",
 			}}

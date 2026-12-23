@@ -603,7 +603,7 @@ function RightOnline({ open }: { open: boolean }) {
 									animate={{ opacity: 1 }}
 									exit={{ opacity: 0 }}
 									transition={{ duration: 0.2 }}
-									className="flex flex-col items-center w-full h-full overflow-hidden duration-300"
+									className="flex flex-col items-center w-full h-full overflow-hidden"
 								>
 									<div className="text-accent min-h-16 flex items-center justify-start w-full gap-3 px-3 border-b">
 										<div className="min-w-fit trs bg-button zzz-border flex items-center gap-2 p-2 rounded-md">

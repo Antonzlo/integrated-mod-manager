@@ -391,7 +391,7 @@ function LeftLocal() {
 									initial={{ opacity: 0, height: "0px" }}
 									animate={{ opacity: 1, height: "2.5rem" }}
 									key="loner"
-									className="text-foreground/50 flex items-center justify-center w-64 h-10 overflow-hidden text-center duration-200 ease-linear"
+									className="text-foreground/50 flex items-center justify-center w-64 h-10 overflow-hidden text-center"
 									style={{
 										opacity: leftSidebarOpen ? "" : "0",
 										scale: leftSidebarOpen ? "" : "0",
