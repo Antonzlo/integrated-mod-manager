@@ -8,7 +8,7 @@ function Blur({  blur }: { blur: boolean }) {
 		<div
 			className="flex items-center justify-center object-cover w-full h-full duration-200 bg-center pointer-events-none rounded-lg"
 			style={{
-				background: blur ? "#0008" : "#0000",
+				background: blur ? "var(--nsfw-cover, #0008)" : "#0000",
 				backdropFilter: blur ? "blur(12px)" : "blur(0px)",
 			}}>
 			{blur && (

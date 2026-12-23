@@ -693,6 +693,11 @@ a {
 .no-blur .wbx {
 	transform: translate(0);
 }
+/* NSFW previews must stay hidden without blur, so black them out instead. */
+.no-blur {
+	--nsfw-filter: brightness(0);
+	--nsfw-cover: #000;
+}
 /* blur-fx: blurred transitions. */
 .no-blur .blur-fx,
 .no-blur .blur-md {
