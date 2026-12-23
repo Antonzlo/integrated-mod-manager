@@ -172,12 +172,19 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - name: Download Linux artifacts
         uses: actions/download-artifact@v4
         with:
           name: integrated-mod-manager-linux-x64
           path: dist
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*/*
 
       - name: Create pre-release
         env:
@@ -186,5 +193,5 @@ jobs:
           tag="linux-test-${GITHUB_RUN_NUMBER}"
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
             --title "Linux test build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})" \
-            --notes "Unsigned test build of ${GITHUB_SHA} for testing only. In-app updates do not work with it." \
+            --notes "Unsigned test build of ${GITHUB_SHA} for testing only. In-app updates do not work with it. Check a file with: gh attestation verify FILE -R ${GITHUB_REPOSITORY}" \
             dist/*/*
