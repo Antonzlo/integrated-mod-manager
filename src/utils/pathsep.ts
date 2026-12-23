@@ -51,8 +51,10 @@ export function toInternal<T extends string | null | undefined>(p: T): T {
 
 /** Convert an internal "\\" path into the OS-native form. */
 export function toFs<T extends string | null | undefined>(p: T): T {
-
-	if (dataPath && p && typeof p === "string" && /^[a-zA-Z]/.test(p) && !p.startsWith('home'))
-		p = join(dataPath, p) as T;
-	return (typeof p === "string" ? p.replaceAll("\\", NATIVE_SEP) : p) as T;
+	if (typeof p !== "string") return p;
+	let s: string = p;
+	// Wine maps Z: to the Linux root. Strip it before the relative-path check below.
+	if (!IS_WINDOWS && /^[zZ]:[\\/]/.test(s)) s = s.slice(2);
+	if (dataPath && /^[a-zA-Z]/.test(s) && !s.startsWith("home")) s = join(dataPath, s);
+	return s.replaceAll("\\", NATIVE_SEP) as T;
 }

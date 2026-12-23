@@ -142,9 +142,11 @@ export async function readXXMIConfig(path: string) {
 		// info("[IMM] Loaded XXMI Launcher config:", data);
 		GAMES.forEach((game) => {
 			if (data.Importers[game + "MI"]) {
-				const xxPath = (data.Importers[game + "MI"].Importer.importer_folder || "").replace(/\\/g, "/");
+				let xxPath = (data.Importers[game + "MI"].Importer.importer_folder || "").replace(/\\/g, "/");
 				info(`[IMM] Resolved ${game}MI path:`, xxPath);
-				paths[game as Games] = xxPath == `${game}MI/` ? join(path, `${game}MI`) : join(...xxPath.split("/"));
+				if (!IS_WINDOWS && /^[zZ]:\//.test(xxPath)) xxPath = xxPath.slice(2);
+				// One piece, not split("/"): join() drops empty parts and would lose the leading separator.
+				paths[game as Games] = xxPath == `${game}MI/` ? join(path, `${game}MI`) : join(xxPath);
 				const startCmd = `start imm://mode/${game.toLowerCase()}`;
 				if (
 					data.Importers[game + "MI"].Importer?.run_pre_launch.includes(startCmd) ||
