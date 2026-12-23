@@ -684,12 +684,13 @@ a {
 }
 
 /* Blur slider at 0: skip the backdrop filter pass entirely, blur(0px) still costs a render pass. */
-.no-blur .backdrop-blur-sm,
-.no-blur .backdrop-blur-md,
-.no-blur .backdrop-blur-lg {
+.no-blur * {
 	-webkit-backdrop-filter: none !important;
 	backdrop-filter: none !important;
-	/* Not none: without a stacking context card images paint over these labels. */
+}
+/* Not none: without a stacking context card images paint over these labels. */
+.no-blur [class*="backdrop-blur"],
+.no-blur .wbx {
 	transform: translate(0);
 }
 
