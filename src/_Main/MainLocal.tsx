@@ -20,6 +20,7 @@ import CardLocal from "./components/CardLocal";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { preventContextMenu } from "@/utils/utils";
 import { sortMods, toggleMod } from "@/utils/filesys";
+import { OVERSCAN_ROWS, SCROLL_THROTTLE_MS } from "@/utils/consts";
 import MiniSearch from "minisearch";
 import { join, setChange } from "@/utils/hotreload";
 import { toFs } from "@/utils/pathsep";
@@ -304,8 +305,10 @@ function MainLocal() {
 		if (initial) {
 			setInitial(false);
 		}
-		if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+		// Throttle, not debounce: cards must appear while scrolling, not after it stops
+		if (scrollTimeoutRef.current) return;
 		scrollTimeoutRef.current = setTimeout(() => {
+			scrollTimeoutRef.current = null;
 			if (containerRef.current) {
 				const scale = parseInt((document.documentElement.style.fontSize || "16px").replace("px", "")) / 16;
 				const box = containerRef.current.getBoundingClientRect();
@@ -313,13 +316,11 @@ function MainLocal() {
 				const itemHeight = 304 * scale;
 				const itemWidth = 256 * scale;
 				const itemsPerRow = Math.floor((box.width - 10) / itemWidth);
-				info(itemsPerRow, itemWidth, box.width - 10);
-				setVisibleRange({
-					start: Math.floor(scrollTop / itemHeight) * itemsPerRow,
-					end: Math.ceil((scrollTop + box.height) / itemHeight) * itemsPerRow - 1,
-				});
+				const start = Math.max(0, Math.floor(scrollTop / itemHeight) - OVERSCAN_ROWS) * itemsPerRow;
+				const end = (Math.ceil((scrollTop + box.height) / itemHeight) + OVERSCAN_ROWS) * itemsPerRow - 1;
+				setVisibleRange((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
 			}
-		}, 50);
+		}, SCROLL_THROTTLE_MS);
 	}, [initial]);
 
 	// Memoize animation variants to prevent recreation on every render

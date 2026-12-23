@@ -20,6 +20,7 @@ import Carousel from "./components/Carousel";
 import { preventContextMenu } from "@/utils/utils";
 import { LoaderIcon } from "lucide-react";
 import { OnlineMod } from "@/utils/types";
+import { OVERSCAN_ROWS, SCROLL_THROTTLE_MS } from "@/utils/consts";
 import { error, info } from "@/lib/logger";
 
 const pageCount: Record<string, number> = {};
@@ -126,8 +127,9 @@ function MainOnline() {
 		const itemWidth = 256 *scale;
 		const itemsPerRow = Math.floor(box.width / itemWidth);
 
-		const newStart = Math.floor(scrollTop / itemHeight) * itemsPerRow;
-		const newEnd = Math.ceil((scrollTop + box.height) / itemHeight) * itemsPerRow - 1;
+		// Clamp to 0: a start of -1 means "render everything".
+		const newStart = Math.max(0, Math.floor(scrollTop / itemHeight) - OVERSCAN_ROWS) * itemsPerRow;
+		const newEnd = (Math.ceil((scrollTop + box.height) / itemHeight) + OVERSCAN_ROWS) * itemsPerRow - 1;
 
 		// Only update if range actually changed
 		setVisibleRange((prev) => {
@@ -139,7 +141,7 @@ function MainOnline() {
 	}, [containerRef.current, carouselRef.current]);
 
 	const handleScroll = useCallback(() => {
-		// Debounce visibility calculations
+		// Throttle, not debounce: cards must appear while scrolling, not after it stops
 		if (initial) {
 			setInitial(false);
 		}
@@ -150,17 +152,15 @@ function MainOnline() {
 		// 		checkLoadMore();
 		// 	}, 250); // Adjust interval as needed
 		// }
-		if (scrollTimeoutRef.current) {
-			clearTimeout(scrollTimeoutRef.current);
-		}
-
+		if (scrollTimeoutRef.current) return;
 		scrollTimeoutRef.current = setTimeout(() => {
+			scrollTimeoutRef.current = null;
 			// if (scrollIntervalRef.current) clearInterval(scrollIntervalRef.current);
 			// scrollIntervalRef.current = null;
 			updateVisibilityRange();
 			// Check for infinite scroll using optimized method
 			checkLoadMore();
-		}, 50); // ~60fps
+		}, SCROLL_THROTTLE_MS);
 	}, [updateVisibilityRange, checkLoadMore, containerRef.current, carouselRef.current, initial]);
 	async function initialLoad(url: string, onlinePath: string, controller: AbortController) {
 		fetch(url, { signal: controller.signal })

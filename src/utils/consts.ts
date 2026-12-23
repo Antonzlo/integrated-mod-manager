@@ -165,6 +165,9 @@ export const DEFAULTS = {
 	ONLINE_PATH: "home&_type=Mod",
 	ONLINE_SELECTED: "",
 };
+// Card grids: rows kept rendered above and below the viewport, and how often scrolling updates them.
+export const OVERSCAN_ROWS = 4;
+export const SCROLL_THROTTLE_MS = 100;
 export const SORT_OPTIONS = Object.fromEntries(
 	[
 		{
