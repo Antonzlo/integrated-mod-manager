@@ -2,9 +2,17 @@ name: Tauri Windows x64
 
 on:
   workflow_dispatch:
+    inputs:
+      fast:
+        description: Fast test build (no LTO, parallel codegen). Tag builds always use the full release profile.
+        type: boolean
+        default: true
   push:
     tags:
       - "v*"
+
+permissions:
+  contents: read
 
 jobs:
   build-windows-x64:
@@ -14,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -30,10 +40,37 @@ jobs:
         run: npm ci
 
       - name: Build Tauri app
+        shell: bash
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: yes '' | npm run tauri -- build --target x86_64-pc-windows-msvc
+          CARGO_PROFILE_RELEASE_LTO: ${{ inputs.fast && 'off' || 'true' }}
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: ${{ inputs.fast && '16' || '1' }}
+        run: |
+          # Forks have no updater signing key; skip updater artifacts so the
+          # build still produces testable bundles.
+          args=()
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            args=(--config '{"bundle":{"createUpdaterArtifacts":false}}')
+          fi
+          # Not through npm: cmd.exe would mangle the JSON quotes.
+          node node_modules/@tauri-apps/cli/tauri.js build --target x86_64-pc-windows-msvc "${args[@]}" < <(yes '')
+
+      # The app looks for 7-Zip in ext/ next to the exe.
+      - name: Collect portable build
+        shell: bash
+        run: |
+          mkdir -p portable/ext
+          cp src-tauri/target/x86_64-pc-windows-msvc/release/integrated-mod-manager.exe portable/
+          cp src-tauri/ext/7z.exe src-tauri/ext/7z.dll portable/ext/
+
+      - name: Upload portable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: integrated-mod-manager-windows-x64-portable
+          path: portable
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
