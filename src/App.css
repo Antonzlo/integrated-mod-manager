@@ -689,7 +689,8 @@ a {
 .no-blur .backdrop-blur-lg {
 	-webkit-backdrop-filter: none !important;
 	backdrop-filter: none !important;
-	transform: none;
+	/* Not none: without a stacking context card images paint over these labels. */
+	transform: translate(0);
 }
 
 .bgx-flash {
