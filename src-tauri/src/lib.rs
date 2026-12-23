@@ -262,11 +262,7 @@ fn seven_zip_program_name() -> Option<&'static str> {
     }
 }
 
-async fn decompress_file(
-    app_handle: tauri::AppHandle,
-    file_path: &str,
-    save_path: &str,
-) -> Result<(), String> {
+async fn run_seven_zip(app_handle: &tauri::AppHandle, args: &[&str]) -> Result<(), String> {
     let program_name = seven_zip_program_name().ok_or_else(|| {
         "No bundled 7-Zip binary for this platform/architecture; archive extraction is unsupported"
             .to_string()
@@ -280,14 +276,9 @@ async fn decompress_file(
     let output = app_handle
         .shell()
         .command(program_path.to_str().unwrap())
-        .args([
-            "x",
-            file_path,
-            &format!("-o{}", save_path),
-            "-y",
-            // Never allow 7-Zip to wait for an interactive password prompt.
-            "-p-",
-        ])
+        .args(args)
+        // Never allow 7-Zip to wait for an interactive password prompt.
+        .args(["-y", "-p-"])
         .output()
         .await
         .map_err(|e| e.to_string())?;
@@ -328,6 +319,21 @@ async fn extract_archive(
     let save_path = save_path.as_str();
     let file_name = file_name.as_str();
 
+    // Test the archive first: cleaning the folder deletes the installed version of the mod,
+    // which must survive if the new archive is damaged or password protected.
+    let archive = file_path.to_string_lossy();
+    if let Err(e) = run_seven_zip(&app_handle, &["t", &archive]).await {
+        tracing::error!("Archive test failed for {}: {}", file_name, e);
+        if del {
+            let _ = safe_remove_file(file_path);
+        }
+        if emit {
+            decrement_download_count(&key);
+        }
+        emit_download_error(&app_handle, &key, "extract", &e);
+        return Err(e);
+    }
+
     // Clean folder before extraction
     println!("Cleaning folder before extracting archive");
     if let Err(e) = clean_folder_before_extraction(Path::new(&save_path), &file_name) {
@@ -339,11 +345,16 @@ async fn extract_archive(
     }
     println!("Starting extraction");
     let before = Instant::now();
-    let res = decompress_file(app_handle.clone(), file_path.to_str().unwrap(), &save_path);
+    let res = run_seven_zip(&app_handle, &["x", &archive, &format!("-o{}", save_path)]).await;
     let duration = before.elapsed();
     println!("extraction completed in: {:.2?}", duration);
-    if let Err(e) = res.await {
+    if let Err(e) = res {
         println!("extraction error: {}", e);
+        // Do not leave a half-extracted mod behind
+        let _ = clean_folder_before_extraction(Path::new(&save_path), &file_name);
+        if del {
+            let _ = safe_remove_file(file_path);
+        }
         if emit {
             decrement_download_count(&key);
         }
