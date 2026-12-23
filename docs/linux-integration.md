@@ -28,6 +28,23 @@ All of them are still open upstream and should be merged there. Once one is merg
 | #49 | Defer UAC | Symlinks on Windows need admin rights or Developer Mode, needs a Windows test |
 | #50 | Login for restricted previews | The status does not check the login, and downloads do not get the cookies |
 
+## Pull request #1 in the fork (Mylaur5, targets `linux-support`)
+
+Partly taken by cherry-pick, author kept. Do not merge it here, it conflicts in `main.rs`.
+
+| Original | Here | What |
+|---|---|---|
+| `13e11a3` | `9f28b3c` | Bundled Genshin weapon icons |
+| `b33767d` | `a8d20d0` | No duplicate cards in Online |
+| `89c3453` | `83aa3ee` | Mod picture does not shrink when About is open |
+| `aa56dd3` | `a929f53` | A missing mod link counts as disabled |
+| `6630194` | `0db9374` | Exact state after toggling a mod |
+| `9cf148b` | `ca0efef` | Only the NVIDIA explicit sync part |
+
+Already here in another form: `4795b39`, `6032fe3` (#41), `a0ab0ab` (#42), `ba03f8d` (same bug as `992079a`), `55a6003` (same bug as `8056521`), `e560c71` and the rest of `9cf148b` (GPU rendering is already on). Not taken: `308f242`, `4e4d6d7`, `a910ce3` (build only).
+
+These six changes are not in an upstream pull request yet, and not in `linux-test-28` or `windows-test-11`.
+
 ## New changes without an upstream pull request
 
 Suggested split. Keep the order inside a group.
