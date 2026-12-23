@@ -274,7 +274,6 @@ function MainOnline() {
 				<AnimatePresence mode="popLayout">
 					{onlinePath.startsWith("home") && filteredBannerData.length > 0 && (
 						<motion.div
-							layout
 							key={"banner"}
 							initial={{ opacity: 0, y: 20 }}
 							animate={{ opacity: 1, y: 0 }}
