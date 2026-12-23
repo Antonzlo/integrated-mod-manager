@@ -2005,12 +2005,13 @@ export async function installFromArchives(archives: string[]) {
 			// await validateModDownload(dest, true);
 			success++;
 		} catch (err) {
+			// The "download-error" event already shows the toast and removes the empty folder
 			error("[IMM] Error extracting archive:", err);
-			addToast({ type: "error", message: textData._Toasts.ErrInstall.replace("<item/>", name) });
 		}
 	}
 	const extractPromises = archives.map((archive) => extractArchive(archive));
 	await Promise.all(extractPromises);
+	if (!success) return;
 	addToast({
 		type: "success",
 		message: textData._Toasts.SuccessInstall.replace("<success/>", success.toString()).replace(

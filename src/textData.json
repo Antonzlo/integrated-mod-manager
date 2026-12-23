@@ -88,6 +88,7 @@
 			"FailedRename": "Failed to rename mod. Please try again.",
 			"UnableCat": "Unable to categorize: <item/>",
 			"ErrInstall": "Error installing <item/>",
+			"ErrPassword": "<item/> was not installed: the archive is password protected. Extract it manually.",
 			"SuccessInstall": "<success/>/<total/> mod(s) installed successfully."
 		},
 		"_Help": {
@@ -826,6 +827,7 @@
 			"FailedRename": "重命名模组失败。请重试。",
 			"UnableCat": "无法分类：<item/>",
 			"ErrInstall": "安装 <item/> 时出错",
+			"ErrPassword": "未安装 <item/>：压缩包受密码保护，请手动解压。",
 			"SuccessInstall": "<success/>/<total/> 个模组安装成功。"
 		},
 		"_Help": {
@@ -1546,6 +1548,7 @@
 			"FailedRename": "Не удалось переименовать мод. Пожалуйста, попробуйте снова.",
 			"UnableCat": "Невозможно категоризировать: <item/>",
 			"ErrInstall": "Ошибка установки <item/>",
+			"ErrPassword": "<item/> не установлен: архив защищён паролем. Распакуйте его вручную.",
 			"SuccessInstall": "<success/>/<total/> модов успешно установлено."
 		},
 		"_Help": {
@@ -2293,6 +2296,7 @@
 			"FailedRename": "Modの名前変更に失敗しました。もう一度お試しください。",
 			"UnableCat": "分類できません：<item/>",
 			"ErrInstall": "<item/>のインストール中にエラーが発生しました",
+			"ErrPassword": "<item/>はインストールされませんでした：アーカイブがパスワードで保護されています。手動で展開してください。",
 			"SuccessInstall": "<success/>/<total/> 個のModが正常にインストールされました。"
 		},
 		"_Help": {
@@ -3031,6 +3035,7 @@
 			"FailedRename": "모드 이름 변경에 실패했습니다. 다시 시도하세요.",
 			"UnableCat": "분류할 수 없습니다: <item/>",
 			"ErrInstall": "<item/> 설치 중 오류 발생",
+			"ErrPassword": "<item/>이(가) 설치되지 않았습니다: 압축 파일이 암호로 보호되어 있습니다. 직접 압축을 풀어 주세요.",
 			"SuccessInstall": "<success/>/<total/>개의 모드가 성공적으로 설치되었습니다."
 		},
 		"_Help": {

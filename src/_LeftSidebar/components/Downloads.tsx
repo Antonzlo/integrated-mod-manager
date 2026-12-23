@@ -6,7 +6,8 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
-import { CATEGORIES, DATA, DOWNLOAD_LIST, LEFT_SIDEBAR_OPEN, MOD_LIST, SETTINGS, TEXT_DATA } from "@/utils/vars";
+import { CATEGORIES, DATA, DOWNLOAD_LIST, LEFT_SIDEBAR_OPEN, MOD_LIST, SETTINGS, store, TEXT_DATA } from "@/utils/vars";
+import { addToast } from "@/_Toaster/ToastProvider";
 import { formatBytes, sanitizeFileName } from "@/utils/utils";
 import { toFs } from "@/utils/pathsep";
 import {
@@ -84,7 +85,15 @@ function Downloads() {
 		if (!failedItem) return;
 
 		info("[IMM] Download failed:", key, stage, message);
-		if (activeFailed && currentPathRef.current[key]) cleanCancelledDownload(currentPathRef.current[key]);
+		if (failedItem.dlPath) {
+			// Removes the folder only if nothing but the archive and preview is in it
+			cleanCancelledDownload(failedItem.dlPath).then(async () => modList(await refreshModList()));
+		}
+		if (stage !== "download") {
+			const toasts = store.get(TEXT_DATA)._Toasts;
+			const text = message.includes("Password protected") ? toasts.ErrPassword : toasts.ErrInstall;
+			addToast({ type: "error", message: text.replace("<item/>", (!failedItem.source && failedItem.fname) || failedItem.name) });
+		}
 		delete activeDownloadsRef.current[key];
 		delete currentPathRef.current[key];
 		delete extractsRef.current[key];
