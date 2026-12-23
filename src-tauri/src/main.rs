@@ -20,5 +20,11 @@ fn main() {
     // Do not set WEBKIT_DISABLE_DMABUF_RENDERER or WEBKIT_DISABLE_COMPOSITING_MODE here: on
     // NVIDIA with WebKitGTK 2.54 the window only renders correctly with both left alone.
     // Users who need either workaround can still set it in the environment.
+    // NVIDIA's driver on Wayland can crash at startup with DMA-BUF (Gdk "Error 71 (Protocol error)")
+    // unless explicit sync is off. Mesa ignores this variable. Set it to 0 to keep explicit sync on.
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("__NV_DISABLE_EXPLICIT_SYNC").is_none() {
+        std::env::set_var("__NV_DISABLE_EXPLICIT_SYNC", "1");
+    }
     wuwa_mod_manager_lib::run()
 }
