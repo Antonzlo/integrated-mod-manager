@@ -24,17 +24,16 @@ import { OVERSCAN_ROWS, SCROLL_THROTTLE_MS } from "@/utils/consts";
 import { error, info } from "@/lib/logger";
 
 const pageCount: Record<string, number> = {};
+const FADE = { duration: 0.3, ease: "easeOut" as const };
 export function resetPageCounts() {
 	Object.keys(pageCount).forEach((key) => {
 		delete pageCount[key];
 	});
 }
 function MainOnline() {
-	const [initial, setInitial] = useState(true);
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	const carouselRef = useRef<HTMLDivElement | null>(null);
 	const maxRef = useRef(0);
-	const prevLoadedRef = useRef(0);
 	const [loadError, setLoadError] = useState("");
 	const nsfw = useAtomValue(SETTINGS).global.online.nsfw;
 	const textData = useAtomValue(TEXT_DATA);
@@ -88,7 +87,6 @@ function MainOnline() {
 				loadingRef.current = false;
 				return;
 			}
-			prevLoadedRef.current = (nextPageNumber - 1) * 15;
 			try {
 				if (onlinePath.startsWith("home")) {
 					await nextPage(apiClient.home({ page: nextPageNumber, type: onlineType }), onlinePath);
@@ -142,9 +140,6 @@ function MainOnline() {
 
 	const handleScroll = useCallback(() => {
 		// Throttle, not debounce: cards must appear while scrolling, not after it stops
-		if (initial) {
-			setInitial(false);
-		}
 		// if (!scrollIntervalRef.current) {
 		// 	scrollIntervalRef.current = setInterval(() => {
 		// 		updateVisibilityRange();
@@ -161,7 +156,7 @@ function MainOnline() {
 			// Check for infinite scroll using optimized method
 			checkLoadMore();
 		}, SCROLL_THROTTLE_MS);
-	}, [updateVisibilityRange, checkLoadMore, containerRef.current, carouselRef.current, initial]);
+	}, [updateVisibilityRange, checkLoadMore, containerRef.current, carouselRef.current]);
 	async function initialLoad(url: string, onlinePath: string, controller: AbortController) {
 		fetch(url, { signal: controller.signal })
 			.then((res) => {
@@ -196,10 +191,8 @@ function MainOnline() {
 			containerRef.current.scrollTo({ top: 0 });
 		}
 		setVisibleRange({ start: -1, end: -1 });
-		prevLoadedRef.current = 0;
 		maxRef.current = 0;
 		setLoadError("");
-		setInitial(true);
 		//info("fetching1", onlineData,onlinePath);
 		//info("fetching2");
 		//info("fetching3");
@@ -240,7 +233,6 @@ function MainOnline() {
 		} else {
 			const cached = (onlineData[onlinePath] as OnlineMod[]) || [];
 			pageCount[onlinePath] = Math.max(1, Math.ceil(cached.length / 15));
-			prevLoadedRef.current = Math.max(0, (pageCount[onlinePath] - 1) * 15);
 			loadingRef.current = false;
 		}
 		return () => {
@@ -263,26 +255,6 @@ function MainOnline() {
 		if (!onlineData[onlinePath]) return [];
 		return (onlineData[onlinePath] as OnlineMod[]).filter((item) => nsfw || item._sInitialVisibility != "hide");
 	}, [onlineData, onlinePath, nsfw]);
-	// Memoize animation variants to prevent recreation on every render
-	const animationVariants = useMemo(
-		() => ({
-			hidden: { opacity: initial ? 0 : 1, y: 20 },
-			visible: { opacity: 1, y: 0 },
-			exit: { opacity: initial ? 0 : 1, y: -20 },
-		}),
-		[initial]
-	);
-
-	// Memoize transition config
-	const transitionConfig = useCallback(
-		(index: number) => ({
-			duration: 0.3,
-			ease: "easeOut" as const,
-			delay: initial ? 0.05 * index : 0,
-		}),
-		[initial]
-	);
-
 	// Determine if item should be visible
 	const isItemVisible = useCallback(
 		(index: number) => {
@@ -307,7 +279,7 @@ function MainOnline() {
 							initial={{ opacity: 0, y: 20 }}
 							animate={{ opacity: 1, y: 0 }}
 							exit={{ opacity: 0, y: 0 }}
-							transition={transitionConfig(0)}
+							transition={FADE}
 							className="aspect-video w-full max-w-175 duration-300 transition-[max-width] xl:max-w-3xl mb-4"
 							
 						>
@@ -321,24 +293,19 @@ function MainOnline() {
 				{loadError && <div className="text-destructive text-xs py-2">{loadError}</div>}
 				<motion.div
 					className="min-h-fit card-grid card-grid-online grid justify-center w-full py-4"
-					layout
 					key={"content" + onlinePath}
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
 					exit={{ opacity: 0 }}
-					transition={transitionConfig(0)}
+					transition={FADE}
 				>
 					{filteredOnlineData.map((item, index) => {
 						const isVisible = isItemVisible(index);
 						return (
-							<motion.div
+							<div
 								key={`${item._sModelName}-${item._idRow}`}
-								layout
-								variants={animationVariants}
-								initial="hidden"
-								animate="visible"
-								exit="exit"
-								transition={transitionConfig(index - prevLoadedRef.current || 0)}
+								className="card-enter"
+								style={index < 15 ? { animationDelay: `${index * 50}ms` } : undefined}
 								onMouseUp={(e) => onModClick(e, item)}
 								onContextMenu={preventContextMenu}
 							>
@@ -347,7 +314,7 @@ function MainOnline() {
 								) : (
 									<CardOnline {...item} now={now} blur={nsfw == 1} show={textData._Main._components._Filter.Show} />
 								)}
-							</motion.div>
+							</div>
 						);
 					})}
 				</motion.div>
@@ -358,7 +325,7 @@ function MainOnline() {
 						animate={{ opacity: 1 }}
 						exit={{ opacity: 0 }}
 						key={"loader"}
-						transition={transitionConfig(0)}
+						transition={FADE}
 					>
 						<LoaderIcon className="min-w-8 min-h-8 animate-spin text-accent " />
 					</motion.div>
