@@ -703,6 +703,10 @@ a {
 .no-blur .wbx {
 	transform: translate(0);
 }
+/* The online side panel is half transparent and unreadable without blur behind it. */
+.no-blur .bg-sidebar\/50 {
+	background-color: var(--sidebar);
+}
 /* NSFW previews must stay hidden without blur, so black them out instead. */
 .no-blur {
 	--nsfw-filter: brightness(0);
