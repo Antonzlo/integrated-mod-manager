@@ -18,6 +18,7 @@ interface CardOnlineProps {
 		_aImages?: {
 			_sBaseUrl: string;
 			_sFile: string;
+			_sFile530?: string;
 		}[];
 	};
 	blur?: boolean;
@@ -26,9 +27,9 @@ interface CardOnlineProps {
 }
 //EDIT AFTER MERGE
 const Online = React.memo((data: CardOnlineProps) => {
-	const backgroundImage = data._aPreviewMedia?._aImages?.[0]
-		? `${data._aPreviewMedia._aImages[0]._sBaseUrl}/${data._aPreviewMedia._aImages[0]._sFile}`
-		: "/err";
+	const image = data._aPreviewMedia?._aImages?.[0];
+	// The 530px thumbnail covers a 224px card; originals are often several MB of pixels to decode.
+	const backgroundImage = image ? `${image._sBaseUrl}/${image._sFile530 || image._sFile}` : "/err";
 
 	return (
 		<div className="card-generic card-online ">
